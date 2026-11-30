@@ -1,0 +1,77 @@
+═════════════════════════════════════════════════════════════════
+  LAPORAN INVERSI VES SCHLUMBERGER – KELOMPOK 9
+  Universitas Gadjah Mada | Praktikum Metode Inversi
+═════════════════════════════════════════════════════════════════
+
+─────────────────────────────────────────────────────────────────
+  A. DATA LAPANGAN
+─────────────────────────────────────────────────────────────────
+  Jumlah titik   : 24
+  Rentang AB/2   : 1.00 – 300.00 m
+  ρa min – maks  : 42.37 – 200.02 Ω·m
+
+─────────────────────────────────────────────────────────────────
+  B. MODEL AWAL
+─────────────────────────────────────────────────────────────────
+  Dasar penentuan:
+   - Inspeksi kurva ρa log-log → tipe kurva KH (4 lapisan)
+   - AB/2 1–7 m   : ρa ~88→70 Ω·m, turun → lapisan atas resistif
+   - AB/2 7–20 m  : ρa ~54→43 Ω·m, turun → lapisan konduktif
+   - AB/2 20–90 m : ρa naik tajam → lapisan resistif
+   - AB/2 >90 m   : ρa ~167–200 Ω·m → half-space resistif
+   - Kedalaman: z ≈ AB/2 / 2 (aturan praktis)
+
+  Layer   ρ awal (Ω·m)      h awal (m)
+  ──────────────────────────────────────
+  1       85.0              4.0
+  2       42.0              11.0
+  3       110.0             40.0
+  4       250.0             ∞ (half-space)
+
+─────────────────────────────────────────────────────────────────
+  C. METODE INVERSI
+─────────────────────────────────────────────────────────────────
+  Algoritma    : Levenberg-Marquardt (LM)
+  Formulasi    : Non-linear least squares di ruang log
+                 min ½ ||log ρa_obs − log ρa_cal||²
+  Forward      : DLF Key (2012) 201-point (libdlf)
+                 Kernel Pekeris (rekursi lapisan, fully vectorized)
+                 Terverifikasi: 1-layer halfspace error < 0.001%
+  Jacobian     : Finite difference central (δm = 5×10⁻³)
+  Parameter    : log(ρ) × 4 + log(h) × 3 = 7 total
+  Update rule  : Δm = (JᵀJ + λI)⁻¹ Jᵀr
+  Adaptasi λ   : ×0.5 jika RMS turun, ×4 jika naik
+  Batas param  : ρ ∈ [1, 10000] Ω·m; h ∈ [0.1, 500] m
+
+─────────────────────────────────────────────────────────────────
+  D. HASIL INVERSI
+─────────────────────────────────────────────────────────────────
+  Jumlah iterasi  : 14
+  RMS error (log) : 0.10573  (10.57%)
+  RMS error (lin) : 14.0994 Ω·m
+
+  Layer   ρ (Ω·m)       ±σρ         h (m)         ±σh
+  ────────────────────────────────────────────────────────
+  1       95.44         ±7.60      2.10          ±1.18
+  2       20.44         ±30.83     7.29          ±16.62
+  3       344.46        ±1933.28   36.13         ±12451.41
+  4       337.47        ±302.40    ∞ (half-space)─
+
+─────────────────────────────────────────────────────────────────
+  E. KEDALAMAN ANTARMUKA
+─────────────────────────────────────────────────────────────────
+  Interface 1–2 : 2.10 ± 1.18 m
+  Interface 2–3 : 9.39 ± 16.66 m
+  Interface 3–4 : 45.52 ± 12451.43 m
+
+─────────────────────────────────────────────────────────────────
+  F. INTERPRETASI GEOLOGI
+─────────────────────────────────────────────────────────────────
+  Layer 1 (0.0–2.1 m): ρ = 95.4 Ω·m → Pasir lempungan / sedimen campuran
+  Layer 2 (2.1–9.4 m): ρ = 20.4 Ω·m → Lempung / sedimen konduktif / zona jenuh air asin
+  Layer 3 (9.4–45.5 m): ρ = 344.5 Ω·m → Batuan keras / pasir kering / batuan beku
+  Layer 4 (>45.5 m): ρ = 337.5 Ω·m → Batuan keras / pasir kering / batuan beku
+
+═════════════════════════════════════════════════════════════════
+  Output: hasil_inversi.png, laporan_inversi.txt
+═════════════════════════════════════════════════════════════════
