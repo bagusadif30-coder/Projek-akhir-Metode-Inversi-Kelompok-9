@@ -18,7 +18,7 @@ env/
 
 # Jupyter
 .ipynb_checkpoints/
-*.ipynb
+# *.ipynb  <-- dibuka agar notebook bisa di-track
 
 # IDE
 .vscode/
